@@ -96,10 +96,10 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
 <script>
   import { demoFrame } from '@/lib/demo-frame';
 
-  // Prepare opted-in figures in order. A click can jump ahead of the queue.
   let queue = Promise.resolve();
   for (const link of document.querySelectorAll<HTMLAnchorElement>('.prose a[data-demo]')) {
     const img = link.querySelector('img')!;
+    const preload = new URL(link.href).searchParams.has('preload');
     const player = document.createElement('span');
     player.className = 'inline-player';
     link.before(player);
@@ -114,9 +114,16 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
       return ready;
     }
 
-    if (new URL(link.href).searchParams.has('preload')) {
-      img.loading = 'eager';
-      queue = queue.then(prepare);
+    if (preload) {
+      const nearby = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          nearby.disconnect();
+          queue = queue.then(prepare);
+        },
+        { rootMargin: '100% 0px' },
+      );
+      nearby.observe(player);
     }
 
     link.addEventListener('click', async (event) => {
@@ -226,6 +233,7 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
     }
     .prose :global(.inline-player.playing a) {
       visibility: hidden;
+      min-height: var(--demo-height);
     }
   }
   .prose :global(.inline-player[aria-busy] a)::after {

@@ -87,7 +87,12 @@ export default function contentAssets() {
       'astro:config:setup': async ({ config, logger, updateConfig }) => {
         root = fileURLToPath(config.root);
         publicDir = fileURLToPath(config.publicDir);
-        updateConfig({ vite: { plugins: [demoFrames(`${config.base.replace(/\/$/, '')}/content/`)] } });
+        updateConfig({
+          vite: {
+            plugins: [demoFrames(`${config.base.replace(/\/$/, '')}/content/`)],
+            preview: { headers: { 'Access-Control-Allow-Origin': '*' } },
+          },
+        });
         const n = await sync(root, publicDir);
         logger.info(`copied ${n} post assets into public/`);
       },

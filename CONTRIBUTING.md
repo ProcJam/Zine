@@ -94,6 +94,12 @@ To make an image in the article playable, link it to your demo:
 [![Eight runs with contrasting palettes](./ranges.png)](./demo/?view=ranges)
 ```
 
+The demo plays at the image's size. You can alternatively specify a size if needed:
+
+```markdown
+[![Eight runs with contrasting palettes](./ranges.png)](./demo/?view=ranges 'height=460')
+```
+
 ## Video
 
 Short loops (a few MB, `.webm` or `.mp4`) can live in your folder:

@@ -45,6 +45,14 @@ function linkDemoFigures(node, fileURL) {
     const [year, post, ...rest] = target.href.slice(posts.href.length).split('/');
     node.properties.href = [base, 'content', slug(year), slug(post), ...rest].join('/');
     node.properties.dataDemo = '';
+    const { title } = node.properties;
+    if (title != null) {
+      const height = /^height=(\d+)$/.exec(title)?.[1];
+      if (!height)
+        throw new Error(`${fileURLToPath(fileURL)}: a demo figure's title must be "height=<pixels>", not "${title}"`);
+      node.properties.style = `--demo-height: ${height}px`;
+      delete node.properties.title;
+    }
   }
   node.children?.forEach((child) => linkDemoFigures(child, fileURL));
 }
